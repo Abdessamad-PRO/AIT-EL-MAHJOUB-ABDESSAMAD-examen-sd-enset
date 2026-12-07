@@ -1,0 +1,27 @@
+services:
+  # ============================================
+  # AXON SERVER (Event Store + Message Broker)
+  # ============================================
+  axon-server:
+    image: axoniq/axonserver:2024.2.4   # version stable, compatible Java 21
+    container_name: axon-server
+    ports:
+      - "8024:8024"   # HTTP (Dashboard)
+      - "8124:8124"   # gRPC (Microservices)
+    environment:
+      - AXONIQ_AXONSERVER_NAME=axon-server
+      - AXONIQ_AXONSERVER_HOSTNAME=axon-server
+      - AXONIQ_AXONSERVER_STANDALONE=TRUE
+    volumes:
+      - axon-data:/data
+      - axon-events:/eventdata
+    networks:
+      - bank-network
+
+volumes:
+  axon-data:
+  axon-events:
+
+networks:
+  bank-network:
+    driver: bridge

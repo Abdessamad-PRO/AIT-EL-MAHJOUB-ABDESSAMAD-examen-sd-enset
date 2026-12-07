@@ -1,45 +1,42 @@
 package com.monprojet.customerservice.commands.controllers;
 
-import com.monprojet.customerservice.commands.commands.CreateCustomerCommand;
-import com.monprojet.customerservice.commands.commands.DeleteCustomerCommand;
-import com.monprojet.customerservice.commands.commands.UpdateCustomerCommand;
-import lombok.RequiredArgsConstructor;
+import com.monprojet.customerservice.commands.commands.*;
 import org.axonframework.commandhandling.gateway.CommandGateway;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 @RestController
-@RequestMapping("/api/customers")
-@RequiredArgsConstructor
+@RequestMapping("/api/customers/commands")
 public class CustomerCommandController {
 
     private final CommandGateway commandGateway;
 
+    public CustomerCommandController(CommandGateway commandGateway) {
+        this.commandGateway = commandGateway;
+    }
+
     @PostMapping
-    public CompletableFuture<ResponseEntity<String>> create(@RequestBody CreateCustomerCommand cmd) {
+    public String createCustomer(@RequestBody CreateCustomerRequest request) {
         String id = UUID.randomUUID().toString();
-        cmd.setCustomerId(id);
-        return commandGateway.send(cmd)
-                .thenApply(result -> ResponseEntity.status(HttpStatus.CREATED)
-                        .body("Customer créé avec id : " + id));
+        commandGateway.sendAndWait(new CreateCustomerCommand(
+                id, request.nom(), request.prenom(), request.rib(), request.typePersonne()
+        ));
+        return id;
     }
 
     @PutMapping("/{id}")
-    public CompletableFuture<ResponseEntity<String>> update(@PathVariable String id,
-                                                            @RequestBody UpdateCustomerCommand cmd) {
-        cmd.setCustomerId(id);
-        return commandGateway.send(cmd)
-                .thenApply(result -> ResponseEntity.ok("Customer mis à jour : " + id));
+    public void updateCustomer(@PathVariable String id, @RequestBody UpdateCustomerRequest request) {
+        commandGateway.sendAndWait(new UpdateCustomerCommand(
+                id, request.nom(), request.prenom(), request.rib(), request.typePersonne()
+        ));
     }
 
     @DeleteMapping("/{id}")
-    public CompletableFuture<ResponseEntity<String>> delete(@PathVariable String id) {
-        DeleteCustomerCommand cmd = DeleteCustomerCommand.builder().customerId(id).build();
-        return commandGateway.send(cmd)
-                .thenApply(result -> ResponseEntity.ok("Customer supprimé : " + id));
+    public void deleteCustomer(@PathVariable String id) {
+        commandGateway.sendAndWait(new DeleteCustomerCommand(id));
     }
+
+    public record CreateCustomerRequest(String nom, String prenom, String rib, String typePersonne) {}
+    public record UpdateCustomerRequest(String nom, String prenom, String rib, String typePersonne) {}
 }

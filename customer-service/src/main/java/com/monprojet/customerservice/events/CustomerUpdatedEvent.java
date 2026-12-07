@@ -1,18 +1,9 @@
 package com.monprojet.customerservice.events;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class CustomerUpdatedEvent {
-    private String customerId;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String phone;
-}
+public record CustomerUpdatedEvent(
+        String customerId,
+        String nom,
+        String prenom,
+        String rib,
+        String typePersonne
+) {}

@@ -3,22 +3,17 @@ package com.monprojet.customerservice.queries.entities;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
-@Table(name = "customers_view")
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "customer_view")
+@Getter @Setter @Builder @AllArgsConstructor @NoArgsConstructor
 public class CustomerView {
     @Id
     private String customerId;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String phone;
+    private String nom;
+    private String prenom;
+    private String rib;
+    private String typePersonne;
+
 }

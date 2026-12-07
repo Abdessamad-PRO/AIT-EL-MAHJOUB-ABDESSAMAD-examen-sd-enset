@@ -1,89 +1,76 @@
 package com.monprojet.customerservice.commands.aggregates;
 
-import com.monprojet.customerservice.commands.commands.CreateCustomerCommand;
-import com.monprojet.customerservice.commands.commands.DeleteCustomerCommand;
-import com.monprojet.customerservice.commands.commands.UpdateCustomerCommand;
-import com.monprojet.customerservice.events.CustomerCreatedEvent;
-import com.monprojet.customerservice.events.CustomerDeletedEvent;
-import com.monprojet.customerservice.events.CustomerUpdatedEvent;
-import lombok.NoArgsConstructor;
+import com.monprojet.customerservice.commands.commands.*;
+import com.monprojet.customerservice.events.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
-import org.axonframework.modelling.command.AggregateLifecycle;
 import org.axonframework.spring.stereotype.Aggregate;
 
+import static org.axonframework.modelling.command.AggregateLifecycle.apply;
+
 @Aggregate
-@NoArgsConstructor
 public class CustomerAggregate {
 
     @AggregateIdentifier
     private String customerId;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String phone;
+    private String nom;
+    private String prenom;
+    private String rib;
+    private String typePersonne;
 
-    // ==================== COMMAND HANDLERS ====================
+    protected CustomerAggregate() {}
 
     @CommandHandler
     public CustomerAggregate(CreateCustomerCommand cmd) {
-        // Validations métier
-        if (cmd.getEmail() == null || cmd.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Email obligatoire");
+        // Règle métier : validation du RIB (simulée)
+        if (!isValidRib(cmd.rib())) {
+            throw new IllegalArgumentException("RIB invalide");
         }
-        AggregateLifecycle.apply(CustomerCreatedEvent.builder()
-                .customerId(cmd.getCustomerId())
-                .firstName(cmd.getFirstName())
-                .lastName(cmd.getLastName())
-                .email(cmd.getEmail())
-                .phone(cmd.getPhone())
-                .build());
+        if (cmd.typePersonne() == null ||
+                (!cmd.typePersonne().equals("PHYSIQUE") && !cmd.typePersonne().equals("MORALE"))) {
+            throw new IllegalArgumentException("Type de personne invalide");
+        }
+        apply(new CustomerCreatedEvent(
+                cmd.customerId(), cmd.nom(), cmd.prenom(), cmd.rib(), cmd.typePersonne()
+        ));
     }
 
     @CommandHandler
     public void handle(UpdateCustomerCommand cmd) {
-        if (this.customerId == null) {
-            throw new IllegalStateException("Customer inexistant");
+        if (!isValidRib(cmd.rib())) {
+            throw new IllegalArgumentException("RIB invalide");
         }
-        AggregateLifecycle.apply(CustomerUpdatedEvent.builder()
-                .customerId(cmd.getCustomerId())
-                .firstName(cmd.getFirstName())
-                .lastName(cmd.getLastName())
-                .email(cmd.getEmail())
-                .phone(cmd.getPhone())
-                .build());
+        apply(new CustomerUpdatedEvent(
+                cmd.customerId(), cmd.nom(), cmd.prenom(), cmd.rib(), cmd.typePersonne()
+        ));
     }
 
     @CommandHandler
     public void handle(DeleteCustomerCommand cmd) {
-        AggregateLifecycle.apply(CustomerDeletedEvent.builder()
-                .customerId(cmd.getCustomerId())
-                .build());
-    }
-
-    // ==================== EVENT SOURCING HANDLERS ====================
-    // Rejoue les événements pour reconstruire l'état de l'agrégat
-
-    @EventSourcingHandler
-    public void on(CustomerCreatedEvent event) {
-        this.customerId = event.getCustomerId();
-        this.firstName  = event.getFirstName();
-        this.lastName   = event.getLastName();
-        this.email      = event.getEmail();
-        this.phone      = event.getPhone();
+        apply(new CustomerDeletedEvent(cmd.customerId()));
     }
 
     @EventSourcingHandler
-    public void on(CustomerUpdatedEvent event) {
-        this.firstName = event.getFirstName();
-        this.lastName  = event.getLastName();
-        this.email     = event.getEmail();
-        this.phone     = event.getPhone();
+    public void on(CustomerCreatedEvent evt) {
+        this.customerId = evt.customerId();
+        this.nom = evt.nom();
+        this.prenom = evt.prenom();
+        this.rib = evt.rib();
+        this.typePersonne = evt.typePersonne();
     }
 
     @EventSourcingHandler
-    public void on(CustomerDeletedEvent event) {
-        AggregateLifecycle.markDeleted();
+    public void on(CustomerUpdatedEvent evt) {
+        this.nom = evt.getnom();
+        this.prenom = evt.prenom();
+        this.rib = evt.rib();
+        this.typePersonne = evt.typePersonne();
+    }
+
+    // Méthode privée simulant l'appel au service REST de validation du RIB
+    private boolean isValidRib(String rib) {
+        // Pour le POC : un RIB est valide s'il contient exactement 24 caractères alphanumériques
+        return rib != null && rib.matches("[A-Za-z0-9]{24}");
     }
 }
