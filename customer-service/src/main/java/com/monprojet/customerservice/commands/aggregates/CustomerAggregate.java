@@ -62,7 +62,7 @@ public class CustomerAggregate {
 
     @EventSourcingHandler
     public void on(CustomerUpdatedEvent evt) {
-        this.nom = evt.getnom();
+        this.nom = evt.nom();
         this.prenom = evt.prenom();
         this.rib = evt.rib();
         this.typePersonne = evt.typePersonne();

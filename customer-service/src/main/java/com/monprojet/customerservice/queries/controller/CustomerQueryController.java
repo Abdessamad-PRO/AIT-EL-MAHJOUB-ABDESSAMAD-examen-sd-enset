@@ -1,4 +1,4 @@
-package com.monprojet.customerservice.queries.contoller; // faute de frappe reprise du tree
+package com.monprojet.customerservice.queries.controller; // faute de frappe reprise du tree
 
 import com.monprojet.customerservice.queries.entities.CustomerView;
 import com.monprojet.customerservice.queries.repository.CustomerViewRepository;

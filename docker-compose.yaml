@@ -4,7 +4,7 @@ services:
   # ============================================
   axon-server:
     image: axoniq/axonserver:2024.2.4   # version stable, compatible Java 21
-    container_name: axon-server
+    container_name: axon-server-bank
     ports:
       - "8024:8024"   # HTTP (Dashboard)
       - "8124:8124"   # gRPC (Microservices)
