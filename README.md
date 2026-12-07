@@ -330,10 +330,4 @@ The system is prepared for OAuth2 integration with Keycloak for authentication a
 
 ![Keycloak Token](imgs/access_token_keycloak.png)
 
-## License
 
-This project is developed for educational purposes as part of the ENSET examination.
-
-## Contact
-
-For questions or support, please contact the development team.
